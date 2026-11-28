@@ -52,7 +52,7 @@ describe("Mock", () => {
     expect(screen.getByTestId("hop-ghost")).toBeInTheDocument();
   });
 
-  it("the MOCK modal stays closed after a reload in the same session, and says so when /api/info does not answer", async () => {
+  it("the MOCK modal stays closed after a reload in the same session, and no modal shows while /api/info has not answered", async () => {
     lab = await startLab();
     const first = render(<App />);
     await screen.findByTestId("diagram");
@@ -67,9 +67,9 @@ describe("Mock", () => {
     const spy = vi.spyOn(globalThis, "fetch").mockImplementation((url, ...rest) => (String(url).includes("/api/info") ? Promise.reject(new Error("down")) : real(url, ...rest)));
     try {
       render(<App />);
-      const modal = await screen.findByTestId("mode-modal");
-      await waitFor(() => expect(modal.textContent).toContain(MODE_LINES.unknown));
-      expect(modal).toHaveAttribute("data-mode", "mock");
+      await screen.findByTestId("diagram");
+      expect(screen.getByTestId("mode").textContent).toBe("...");
+      expect(screen.queryByTestId("mode-modal")).toBeNull();
     } finally { spy.mockRestore(); }
   });
 

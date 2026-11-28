@@ -15,11 +15,10 @@ import ModeModal from "./mode-modal/ModeModal.jsx";
 
 export { parseRoute };
 
-// The Real-or-mock modal's lines (shared/mode-modal): what the old banner said, shortened. `unknown` is the server not answering: the modal reads MOCK then.
+// The Real-or-mock modal's lines (shared/mode-modal): what the old simulation text said, shortened. While /api/info has not answered (or failed) the modal shows nothing.
 export const MODE_LINES = {
   mock: "A made-up sample: a laptop, two namespaces and two SaaS services, every name and host fictional. Nothing is read from your machines and nothing is fetched from the network.",
-  real: "A snapshot of your own machines (ENV_MAP_SNAPSHOT), read-only, loopback only. It names real hosts and workloads, so do not share this screen with a customer.",
-  unknown: "Mode unknown: the server did not answer, so this reads as MOCK. Nothing is shown until it does.",
+  real: "A snapshot file of your own machines (ENV_MAP_SNAPSHOT), read-only and loopback only; it names real hosts and workloads, so do not share this screen with a customer. Links and request-path flows are only what you wrote in the files, roles guessed from names are marked unverified, and After is a what-if.",
 };
 export const AFTER_NOTE = "After: Kubernetes for servers only, every front end in Docker on the local machine. Computed from each workload's role; it is a what-if, not a plan. A role guessed from the workload's name is marked \"by name, unverified\".";
 
@@ -85,7 +84,6 @@ export default function App() {
   }
 
   const realHint = info && !info.realAvailable ? info.realHint || "Real is not configured. Mock keeps working." : "";
-  const modeLines = { mock: info === null ? MODE_LINES.unknown : MODE_LINES.mock, real: MODE_LINES.real };
   const view = map && map.views ? map.views[route.view] : null;
   const takenAt = map?.takenAt ? map.takenAt.replace("T", " ").replace(/:\d\d(\.\d+)?Z$/, "Z").replace("Z", " UTC") : "";
 
@@ -147,7 +145,7 @@ export default function App() {
             : <DiagramView key={`${info?.source}|${map.takenAt}|${route.view}`} view={view} viewName={route.view} resetNonce={resetNonce} />}
       </main>
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={talkSteps} />
-      <ModeModal mode={real ? "real" : "mock"} lines={modeLines} storageKey="envmap-mode" />
+      <ModeModal mode={info ? (real ? "real" : "mock") : null} lines={MODE_LINES} storageKey="envmap-mode" />
 
     </div>
   );
